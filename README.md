@@ -45,16 +45,34 @@ Synthetic images passed as real: ≤0.3% in every condition for both models.
 
 **Finding:** the baseline is perfect on clean images but collapses under ordinary JPEG compression, **flagging almost every genuine scan as fake**. It had learned the fine pixel texture of original NIH files as the sign of "real". Degradation augmentation brings balanced accuracy back to 95–99% under every tested condition.
 
-### 2. What is the model looking at? (Grad-CAM, robust model)
+### 2. What is the model looking at? (Grad-CAM)
 
-![Grad-CAM examples](docs/gradcam_examples.png)
-![Mean Grad-CAM maps](docs/gradcam_mean_maps.png)
+Grad-CAM on the final convolutional block, explaining the predicted class. The **border attention** statistic is the share of each heatmap that falls in the outer 10% frame of the image (about 36% if attention were uniform), averaged over 400 test images per class.
 
-**Finding:** the model mostly does **not** attend to the lungs.
+#### Baseline model
+
+![Grad-CAM examples, baseline](docs/gradcam_examples_baseline.png)
+![Mean Grad-CAM maps, baseline](docs/gradcam_mean_maps_baseline.png)
+
+| Class | Border attention (uniform ≈ 36%) |
+|---|---|
+| Real | 29.7% |
+| Synthetic | 42.4% |
+
+For **real** images, attention is scattered across the chest, including the lungs, which is consistent with a model that reads fine texture everywhere. For **synthetic** images, attention shifts towards the **upper corners and shoulders**. That's where the generator draws imitation laterality markers and text, which diffusion models typically render as illegible glyphs.
+
+**A plausible-looking heatmap is not the same as a robust model:** this baseline attends to anatomy more than the robust model does, yet it is the model that collapses under JPEG compression.
+
+#### Robust model
+
+![Grad-CAM examples, robust](docs/gradcam_examples.png)
+![Mean Grad-CAM maps, robust](docs/gradcam_mean_maps.png)
+
+**Finding:** the robust model mostly does **not** attend to the lungs.
 - For **real** images, average attention is highest in the **top corners**, where NIH images carry burned-in laterality markers and text, and along the lower edge.
 - For **synthetic** images, attention concentrates on the **bottom-centre** (upper abdomen, below the diaphragm), an area where the generator may leave artefacts. One example shows a visible rendering artefact (a dark bar) at the bottom edge.
 
-This is consistent with a **dataset shortcut**: the detector partly separates NIH images from MIMIC-style generated images using markers and peripheral regions, rather than learning general signs of synthesis. The near-perfect AUC even at ×0.25 resolution points the same way.
+With fine texture taken away by augmentation, the model fell back on the next easiest cues: markers and peripheral regions. This is consistent with a **dataset shortcut**: the detector partly separates NIH images from MIMIC-style generated images using markers and peripheral regions, rather than learning general signs of synthesis. The near-perfect AUC even at ×0.25 resolution points the same way.
 
 ## Limitations
 
