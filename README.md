@@ -68,7 +68,12 @@ For **real** images, attention is scattered across the chest, including the lung
 ![Grad-CAM examples, robust](docs/gradcam_examples.png)
 ![Mean Grad-CAM maps, robust](docs/gradcam_mean_maps.png)
 
-**Finding:** the robust model mostly does **not** attend to the lungs.
+| Class | Border attention: baseline | Border attention: robust (uniform ≈ 36%) |
+|---|---|---|
+| Real | 29.7% | **53.4%** |
+| Synthetic | 42.4% | 42.6% |
+
+**Finding:** the robust model mostly does **not** attend to the lungs. For real images, more than half of its attention now falls in the outer 10% frame of the image, up from 29.7% for the baseline.
 - For **real** images, average attention is highest in the **top corners**, where NIH images carry burned-in laterality markers and text, and along the lower edge.
 - For **synthetic** images, attention concentrates on the **bottom-centre** (upper abdomen, below the diaphragm), an area where the generator may leave artefacts. One example shows a visible rendering artefact (a dark bar) at the bottom edge.
 
