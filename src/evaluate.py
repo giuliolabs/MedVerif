@@ -38,11 +38,20 @@ def to_tensor(img):
     x = (np.asarray(img, np.float32) / 255.0 - 0.5) / 0.5
     return torch.from_numpy(x)[None].repeat(3, 1, 1)
 
+def mask_border(img, frac):
+    if frac <= 0:
+        return img
+    a = np.asarray(img).copy(); h, w = a.shape
+    mh, mw = int(h * frac), int(w * frac)
+    a[:mh, :] = 127; a[-mh:, :] = 127; a[:, :mw] = 127; a[:, -mw:] = 127
+    return Image.fromarray(a)
+
 @torch.no_grad()
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="models/baseline.pt", help="path to trained weights")
     ap.add_argument("--out", default="results/robustness.json", help="where to save results")
+    ap.add_argument("--mask", type=float, default=0.0, help="border fraction to grey out")
     args = ap.parse_args()
 
     dev = "cuda" if torch.cuda.is_available() else "cpu"
@@ -59,7 +68,7 @@ def main():
     for name, fn in CONDITIONS.items():
         probs = []
         for i in tqdm(range(0, len(imgs), 32), desc=name, leave=False):
-            batch = torch.stack([to_tensor(fn(im)) for im in imgs[i:i + 32]]).to(dev)
+            batch = torch.stack([to_tensor(mask_border(fn(im), args.mask)) for im in imgs[i:i + 32]]).to(dev)
             with torch.autocast("cuda", enabled=dev == "cuda"):
                 probs.append(torch.sigmoid(model(batch).squeeze(1)).float().cpu())
         p = torch.cat(probs).numpy()
