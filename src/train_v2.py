@@ -1,11 +1,12 @@
 import argparse, io, json, random, time
 from pathlib import Path
+import os
 import numpy as np, pandas as pd, torch, timm
 from PIL import Image, ImageFilter
 from torch.utils.data import Dataset, DataLoader
 from sklearn.metrics import roc_auc_score, accuracy_score, balanced_accuracy_score
 
-DATA, MODEL_DIR, RES_DIR = Path("data/processed"), Path("models"), Path("results")
+DATA, MODEL_DIR, RES_DIR = Path(os.environ.get("MEDVERIF_DATA", "data/processed")), Path("models"), Path("results")
 ARCH = "mobilenetv2_100"
 
 def random_degrade(img):

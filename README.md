@@ -79,9 +79,45 @@ For **real** images, attention is scattered across the chest, including the lung
 
 With fine texture taken away by augmentation, the model fell back on the next easiest cues: markers and peripheral regions. This is consistent with a **dataset shortcut**: the detector partly separates NIH images from MIMIC-style generated images using markers and peripheral regions, rather than learning general signs of synthesis. The near-perfect AUC even at ×0.25 resolution points the same way.
 
+### 3. Testing the shortcut directly: markers, brightness, or something else?
+
+Grad-CAM suggests a shortcut but cannot prove one, so three direct tests follow.
+
+**(a) Hide the borders.** The outer 15% of every image is greyed out on each side, which hides NIH markers and text.
+
+| Model | Tested on | Clean bal-acc | Fakes passed as real (clean) | Worst bal-acc across degradations |
+|---|---|---|---|---|
+| Robust (trained unmasked) | masked images | 0.891 | 21.9% | 0.656 (noise) |
+| Robust, trained masked | masked images | 0.999 | 0.0% | 0.971 (downscale ×0.25) |
+
+Hiding the borders lets up to 68% of fakes pass the unmasked model, which confirms that it relied on border content. But a model trained without borders still separates the classes almost perfectly, so the borders were not the only signal.
+
+**(b) Trivial baselines.** A logistic regression on simple features of the same masked interior:
+
+| Features | AUC | Balanced acc |
+|---|---|---|
+| 64-bin intensity histogram (+ mean, std, percentiles) | **0.985** | 0.938 |
+| 16×16 thumbnail | 0.955 | 0.905 |
+
+**Global brightness and contrast alone almost solve the task.** In this setup, the real (NIH) and synthetic (MIMIC-trained generator) images differ systematically in intensity distribution. Any detector reporting near-perfect accuracy on such a benchmark needs to be compared with a trivial baseline like this.
+
+**(c) Remove the brightness cue.** Every image is histogram-equalised, then the baselines and the masked deep model are re-run.
+
+| | Original images | Histogram-equalised |
+|---|---|---|
+| Histogram baseline AUC | 0.985 | **0.712** |
+| Thumbnail baseline AUC | 0.955 | 0.846 |
+| Masked deep model, clean bal-acc | 0.999 | 1.000 |
+| Masked deep model, ×0.25 downscale bal-acc | 0.971 | 0.902 |
+| Masked deep model, "screenshot" bal-acc | 0.988 | **0.753** (49.5% of real scans flagged as fake) |
+
+Equalisation removes most of the brightness cue. A low-resolution layout cue remains (thumbnail AUC 0.85). The deep model still reaches 1.0 on clean images, so it uses information beyond brightness and coarse layout, most plausibly **fine-grained texture**. That signal is fragile: it breaks under the composite "screenshot" degradation, even though the model was trained on each of its components separately. **Robustness to single degradations did not carry over to their combination.**
+
+**What remains open:** whether that fine-texture signal is a genuine synthesis artefact or a difference in acquisition and noise between NIH and MIMIC scanners. Only real images from the generator's own source (MIMIC-CXR) can separate the two; see the roadmap.
+
 ## Limitations
 
-1. **Source confound.** The real images (NIH) and the generator's training data (MIMIC-CXR) come from different hospitals, so "real vs synthetic" is partly confounded with "NIH vs MIMIC".
+1. **Source confound.** The real images (NIH) and the generator's training data (MIMIC-CXR) come from different hospitals, so "real vs synthetic" is partly confounded with "NIH vs MIMIC". Section 3 shows this confound is large: brightness alone reaches AUC 0.985.
 2. **Seen degradations.** The robust model is tested on the same kinds of degradation it was trained with, so this shows robustness to known degradations, not unseen ones.
 3. **One generator.** Generalisation to generators the model hasn't seen is untested.
 4. **Small pilot.** About 1,600 test images, a single seed, no confidence intervals yet.
@@ -92,7 +128,10 @@ With fine texture taken away by augmentation, the model fell back on the next ea
 - [ ] Real images from **MIMIC-CXR-JPG** (the same source as the generator's training data) to remove the source confound
 - [ ] **Unseen degradations**: JPEG2000, gamma/contrast shifts, cropping, different resampling
 - [ ] **Unseen generators**: train on one generator, test on others (e.g. other CheXGenBench models)
-- [ ] Mask or crop markers and borders, and measure how much performance depends on them
+- [x] Mask markers and borders, and measure how much performance depends on them
+- [x] Trivial-feature baselines (intensity histogram, thumbnail) and histogram equalisation
+- [ ] Lung-mask attention analysis using CheXmask (share of Grad-CAM inside the lungs)
+- [ ] Frequency-domain analysis of real vs synthetic texture
 - [ ] Bootstrap confidence intervals, multiple seeds, checkpoint selection by validation loss
 - [ ] Frequency-domain analysis and stronger backbones (ViT, as in VerifAI)
 - [ ] In-browser demo (GitHub Pages)
@@ -114,6 +153,11 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
    `python src/evaluate.py --model models/robust.pt --out results/robustness_robust.json`
 6. **Grad-CAM:**
    `python src/gradcam.py --model models/robust.pt --out results/gradcam_robust`
+7. **Border masking:**
+   `python src/evaluate.py --model models/robust.pt --mask 0.15 --out results/robust_on_masked.json`
+   `python src/train_v2.py --name robust_masked --augment --mask 0.15`
+8. **Trivial baselines:** `python src/simple_baselines.py`
+9. **Histogram equalisation:** run `python src/make_equalized.py`, set `MEDVERIF_DATA=data/processed_eq`, then repeat steps 7–8 (model name `robust_masked_eq`).
 
 ```
 MedVerif/
@@ -122,8 +166,11 @@ MedVerif/
 │   ├── prepare_data.py         # identical preprocessing, patient-level split
 │   ├── train.py                # baseline detector
 │   ├── train_robust.py         # degradation-augmented detector
-│   ├── evaluate.py             # robustness benchmark
-│   └── gradcam.py              # attention maps + border-attention statistic
+│   ├── train_v2.py             # configurable training (augment, border mask, seed)
+│   ├── evaluate.py             # robustness benchmark (optional border mask)
+│   ├── gradcam.py              # attention maps + border-attention statistic
+│   ├── simple_baselines.py     # histogram / thumbnail logistic-regression baselines
+│   └── make_equalized.py       # histogram-equalised copy of the dataset
 ├── docs/                       # figures used in this README
 ├── data/  models/  results/    # git-ignored
 └── requirements.txt

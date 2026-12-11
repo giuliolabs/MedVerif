@@ -1,16 +1,19 @@
 """Can trivial features separate real from synthetic? If yes, the deep model's
 near-perfect score may come from global intensity statistics, not anatomy."""
+
+
 import json
 from pathlib import Path
 import numpy as np, pandas as pd
 from PIL import Image
+import os
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 from sklearn.pipeline import make_pipeline
 from sklearn.metrics import roc_auc_score, balanced_accuracy_score
 from tqdm import tqdm
 
-DATA, MASK = Path("data/processed"), 0.15
+DATA, MASK = Path(os.environ.get("MEDVERIF_DATA", "data/processed")), 0.15
 
 def interior(path):
     a = np.asarray(Image.open(DATA / path).convert("L"))

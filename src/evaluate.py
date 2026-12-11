@@ -4,8 +4,9 @@ import numpy as np, pandas as pd, torch, timm
 from PIL import Image, ImageFilter
 from sklearn.metrics import roc_auc_score, balanced_accuracy_score
 from tqdm import tqdm
+import os
 
-DATA, ARCH = Path("data/processed"), "mobilenetv2_100"
+DATA, ARCH = Path(os.environ.get("MEDVERIF_DATA", "data/processed")), "mobilenetv2_100"
 
 def jpeg(img, q):
     buf = io.BytesIO(); img.save(buf, "JPEG", quality=q); buf.seek(0)
