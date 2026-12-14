@@ -1,0 +1,56 @@
+{
+  "clean": {
+    "auc": 1.0,
+    "balanced_acc": 0.9993983152827919,
+    "real_flagged_fake": 0.0012033694344163659,
+    "fake_passed_real": 0.0
+  },
+  "jpeg_q90": {
+    "auc": 0.9885679903730445,
+    "balanced_acc": 0.8640192539109506,
+    "real_flagged_fake": 0.2719614921780987,
+    "fake_passed_real": 0.0
+  },
+  "jpeg_q70": {
+    "auc": 0.6859205776173285,
+    "balanced_acc": 0.5048134777376655,
+    "real_flagged_fake": 0.9903730445246691,
+    "fake_passed_real": 0.0
+  },
+  "jpeg_q50": {
+    "auc": 0.5276774969915764,
+    "balanced_acc": 0.5,
+    "real_flagged_fake": 1.0,
+    "fake_passed_real": 0.0
+  },
+  "downscale_0.5": {
+    "auc": 0.5,
+    "balanced_acc": 0.5,
+    "real_flagged_fake": 1.0,
+    "fake_passed_real": 0.0
+  },
+  "downscale_0.25": {
+    "auc": 0.5,
+    "balanced_acc": 0.5,
+    "real_flagged_fake": 1.0,
+    "fake_passed_real": 0.0
+  },
+  "blur_1.0": {
+    "auc": 0.6275571600481348,
+    "balanced_acc": 0.5240673886883274,
+    "real_flagged_fake": 0.9518652226233454,
+    "fake_passed_real": 0.0
+  },
+  "noise_5": {
+    "auc": 0.4985391095066185,
+    "balanced_acc": 0.5,
+    "real_flagged_fake": 1.0,
+    "fake_passed_real": 0.0
+  },
+  "screenshot": {
+    "auc": 0.5,
+    "balanced_acc": 0.5,
+    "real_flagged_fake": 1.0,
+    "fake_passed_real": 0.0
+  }
+}

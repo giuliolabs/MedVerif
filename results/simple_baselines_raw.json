@@ -1,0 +1,10 @@
+{
+  "intensity_histogram": {
+    "auc": 0.9850653830726033,
+    "balanced_acc": 0.9377039711191335
+  },
+  "thumbnail_16x16": {
+    "auc": 0.954523866827116,
+    "balanced_acc": 0.9050685920577617
+  }
+}

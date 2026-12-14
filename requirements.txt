@@ -8,3 +8,5 @@ pillow
 opencv-python
 matplotlib
 tqdm
+numpy
+pandas

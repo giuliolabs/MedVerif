@@ -1,0 +1,12 @@
+{
+  "real": {
+    "n": 400,
+    "border_attention_mean": 0.5340572595596313,
+    "border_attention_uniform_baseline": 0.36
+  },
+  "synthetic": {
+    "n": 400,
+    "border_attention_mean": 0.4259242117404938,
+    "border_attention_uniform_baseline": 0.36
+  }
+}
